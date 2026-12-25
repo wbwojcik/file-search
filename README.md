@@ -9,10 +9,9 @@ so on. It also looks inside archives. Runs on Windows, Linux and macOS.
 - **Window or command line:** the same search in both
 - **Export:** CSV or a Markdown table
 
-<!-- Screenshots: put the PNGs in docs/ and uncomment.
 ![Search results](docs/screenshot-results.png)
+
 ![Start screen](docs/screenshot-start.png)
--->
 
 ## Quick start
 
