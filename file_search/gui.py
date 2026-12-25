@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import html
 import re
+import sys
 import threading
 import time
 from pathlib import Path
@@ -28,6 +29,7 @@ from PySide6.QtGui import (
     QIcon,
     QPalette,
     QShortcut,
+    QWindow,
 )
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -102,8 +104,6 @@ ROW_B = "#172945"
 
 def asset_path(*parts: str) -> Path:
     """Path of a bundled asset; works from source and from a PyInstaller build."""
-    import sys
-
     base = getattr(sys, "_MEIPASS", None)
     root = Path(base) / "file_search" if base else Path(__file__).parent
     return root.joinpath("assets", *parts)
@@ -232,8 +232,39 @@ def highlight_html(text: str, patterns: list) -> str:
     return "".join(out)
 
 
+def colorref(color: str) -> int:
+    """'#rrggbb' as a Windows COLORREF (0x00bbggrr)."""
+    c = QColor(color)
+    return c.red() | c.green() << 8 | c.blue() << 16
+
+
+def style_title_bar(window: QWindow | None) -> None:
+    """Paint the native title bar in the app's colors (Windows 11; a no-op elsewhere).
+
+    The bar stays native, so snapping, resizing and the system buttons keep working. Windows 10
+    rejects these attributes and keeps the plain dark bar that the dark color scheme gives it.
+    """
+    if sys.platform != "win32" or QGuiApplication.platformName() != "windows" or window is None:
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    set_attribute = ctypes.windll.dwmapi.DwmSetWindowAttribute
+    # DWMWA_BORDER_COLOR, DWMWA_CAPTION_COLOR, DWMWA_TEXT_COLOR
+    for attribute, color in ((34, BORDER), (35, BG), (36, TEXT)):
+        value = wintypes.DWORD(colorref(color))
+        set_attribute(
+            wintypes.HWND(int(window.winId())),
+            wintypes.DWORD(attribute),
+            ctypes.byref(value),
+            wintypes.DWORD(ctypes.sizeof(value)),
+        )
+
+
 def apply_theme(app: QApplication) -> None:
     app.setStyle("Fusion")
+    app.styleHints().setColorScheme(Qt.ColorScheme.Dark)  # dark native title bars
+    app.focusWindowChanged.connect(style_title_bar)  # dialogs and message boxes
     font = app.font()
     font.setPointSize(11)
     app.setFont(font)
@@ -1006,6 +1037,10 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Exported {len(rows)} rows to {target}")
         return len(rows)
 
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        style_title_bar(self.windowHandle())
+
     def closeEvent(self, event) -> None:  # noqa: N802
         if self.is_running():
             self.thread.stop_event.set()
@@ -1014,8 +1049,6 @@ class MainWindow(QMainWindow):
 
 
 def run_gui(folder: str | None = None) -> None:
-    import sys
-
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("File Search")
     app.setApplicationDisplayName("File Search")

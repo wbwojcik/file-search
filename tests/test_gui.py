@@ -9,6 +9,7 @@ pytest.importorskip("PySide6.QtWidgets")
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
+from file_search import gui  # noqa: E402
 from file_search.gui import MainWindow, apply_theme, highlight_html  # noqa: E402
 from file_search.search import Result, SearchOptions, compile_keywords  # noqa: E402
 
@@ -33,6 +34,12 @@ def test_window_builds_idle(win):
     assert not win.progress.isVisible()
     assert not win.stop_btn.isEnabled()
     assert not win.chipbar.isVisible()
+
+
+def test_title_bar_color(win):
+    assert gui.colorref("#0f1b2d") == 0x2D1B0F  # Windows wants blue-green-red
+    gui.style_title_bar(None)
+    gui.style_title_bar(win.windowHandle())  # no-op without the native Windows platform
 
 
 def test_chips_add_remove_clear(win):
