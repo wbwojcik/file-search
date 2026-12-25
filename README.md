@@ -13,19 +13,128 @@ so on. It also looks inside archives. Runs on Windows, Linux and macOS.
 
 ![Start screen](docs/screenshot-start.png)
 
-## Quick start
+## Install
 
-Needs [uv](https://docs.astral.sh/uv/getting-started/installation/), which also downloads the right
-Python. In the project folder:
+Pick your system and follow the steps. You don't need Python: a small free tool called
+[uv](https://docs.astral.sh/uv/) sets up everything. You need an internet connection to install, but
+not to use the app.
+
+**[Windows](#windows) · [macOS](#macos) · [Linux](#linux)**
+
+### Windows
+
+1. Open the **Start** menu, type `PowerShell` and press Enter.
+2. Paste this line and press Enter. It installs uv:
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+3. **Close PowerShell and open it again**, so that it finds uv.
+4. Paste this line and press Enter. It installs File Search:
+
+   ```powershell
+   uv tool install --python 3.12 https://github.com/wbwojcik/file-search/archive/refs/heads/main.zip
+   ```
+
+5. Start the app:
+
+   ```powershell
+   file-search
+   ```
+
+Next time, only step 5 is needed. Keep the PowerShell window open while you use the app.
+
+### macOS
+
+1. Press **Cmd + Space**, type `Terminal` and press Enter.
+2. Paste this line and press Enter. It installs uv:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+3. **Close Terminal (Cmd + Q) and open it again**, so that it finds uv.
+4. Paste this line and press Enter. It installs File Search:
+
+   ```bash
+   uv tool install --python 3.12 https://github.com/wbwojcik/file-search/archive/refs/heads/main.zip
+   ```
+
+5. Start the app:
+
+   ```bash
+   file-search
+   ```
+
+Next time, only step 5 is needed. Keep the Terminal window open while you use the app.
+
+### Linux
+
+1. Open a terminal.
+2. Paste this line and press Enter. It installs uv (if `curl` is missing on Ubuntu or Debian, first
+   run `sudo apt install curl`):
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+3. **Close the terminal and open it again**, so that it finds uv.
+4. Paste this line and press Enter. It installs File Search:
+
+   ```bash
+   uv tool install --python 3.12 https://github.com/wbwojcik/file-search/archive/refs/heads/main.zip
+   ```
+
+5. Start the app:
+
+   ```bash
+   file-search
+   ```
+
+Next time, only step 5 is needed.
+
+**Want an icon in the app menu?** Do this instead of step 4 (needs `git`), then open "File Search"
+from the menu:
 
 ```bash
-uv tool install .   # adds the `file-search` command
-file-search         # opens the window
+git clone https://github.com/wbwojcik/file-search.git
+cd file-search
+sh scripts/install-linux.sh
 ```
 
-If the command is not found, run `uv tool update-shell` and open a new terminal. Remove it with
-`uv tool uninstall file-search`. Menu shortcuts, standalone builds and details for each system are
-in [INSTALL.md](INSTALL.md).
+To remove this version, run `sh scripts/uninstall-linux.sh` in the same folder.
+
+### Update or uninstall
+
+The same on every system. Update to the newest version:
+
+```bash
+uv tool install --reinstall --python 3.12 https://github.com/wbwojcik/file-search/archive/refs/heads/main.zip
+```
+
+Uninstall:
+
+```bash
+uv tool uninstall file-search
+```
+
+### Something went wrong?
+
+| Problem | Fix |
+|---|---|
+| `uv` is not found | Close the terminal and open it again. If that doesn't help, repeat step 2. |
+| `file-search` is not found | Run `uv tool update-shell`, then close the terminal and open it again. |
+| Linux: error about the "xcb" platform plugin | Install the Qt libraries listed under [Docker / Debian](#docker--debian). |
+
+To build a standalone app (`.exe`, `.dmg`), see [INSTALL.md](INSTALL.md).
+
+## First search
+
+1. Click **Browse...** and choose a folder.
+2. Type a keyword and press Enter. Add more if you like.
+3. Click **Search**.
+4. Click a result to see the full text, or double-click it to open the file.
 
 ## Run from source
 
@@ -83,20 +192,9 @@ apt-get install -y libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libfontconfig
 
 Without a display use `--cli`, or `QT_QPA_PLATFORM=offscreen` for tests and screenshots.
 
-## Install (Linux app menu)
+## App icons
 
-User-level, no sudo. Needs [uv](https://docs.astral.sh/uv/).
-
-```bash
-sh scripts/install-linux.sh     # installs `file-search` to ~/.local/bin + menu entry + icons
-sh scripts/uninstall-linux.sh   # removes exactly those files
-```
-
-Then open "File Search" from the app menu (log out and in if it does not appear at once). The
-menu entry uses the absolute path to `~/.local/bin/file-search`, so it works even if the menu's
-PATH lacks that folder. After changing the code, run the installer again (it reinstalls).
-
-Icons: `file_search/assets/icon.svg` is the source; `uv run python scripts/make_icons.py`
+`file_search/assets/icon.svg` is the source; `uv run python scripts/make_icons.py`
 regenerates the PNGs, `icon.ico` (Windows) and `icon.icns` (macOS) in `file_search/assets/icons/`.
 
 ## Building for macOS / Windows

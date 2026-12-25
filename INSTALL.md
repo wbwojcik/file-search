@@ -1,7 +1,8 @@
 # File Search: install and build guide
 
 What to do on each operating system, from "I just want to use it" to "I want to build it".
-The feature description is in [README.md](README.md).
+**Just want to use it? Follow the short steps in the [README](README.md#install).** This page covers
+more options and standalone builds.
 
 | I am on... | Easiest way to get it | Build it myself |
 |---|---|---|
